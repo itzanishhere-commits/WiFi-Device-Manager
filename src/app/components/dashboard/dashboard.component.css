@@ -1,0 +1,138 @@
+.container {
+  max-width: 1250px;
+  margin: 20px auto;
+  padding: 0 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Gateway & Internet Health Bar */
+.health-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.health-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+.health-ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.health-down { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.speed-pill { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+
+.header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.header-bar h2 { margin: 0; color: #1f2937; }
+.subtitle { margin: 4px 0 0; color: #6b7280; font-size: 14px; }
+
+.header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.btn-scan { background: #2563eb; color: white; border: none; padding: 9px 15px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.btn-scan:disabled { background: #93c5fd; cursor: not-allowed; }
+.btn-alert { background: #f59e0b; color: white; border: none; padding: 9px 13px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.btn-export { background: #0d9488; color: white; border: none; padding: 9px 13px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.btn-reset { background: #6b7280; color: white; border: none; padding: 9px 13px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.btn-night { background: #e5e7eb; color: #374151; border: none; padding: 9px 13px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.btn-night.active { background: #4f46e5; color: white; }
+
+.alerts-box {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 20px;
+}
+.alerts-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.btn-mark-read { background: #d97706; color: white; border: none; padding: 4px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+.alert-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-bottom: 1px solid #fde68a; font-size: 13px; }
+.alert-item.unread { font-weight: 600; background: #fef3c7; }
+.alert-tag { background: #92400e; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-right: 8px; }
+.alert-time { color: #78350f; }
+.empty-alert { font-size: 13px; color: #92400e; }
+
+.alert-error { background: #fee2e2; color: #b91c1c; padding: 12px; border-radius: 6px; margin-bottom: 15px; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #3b82f6;
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.stat-card.online { border-left-color: #10b981; }
+.stat-card.blocked { border-left-color: #ef4444; }
+.stat-card.data { border-left-color: #8b5cf6; }
+
+.stat-label { display: block; font-size: 13px; color: #6b7280; margin-bottom: 6px; }
+.stat-value { font-size: 26px; font-weight: 700; color: #111827; }
+.stat-value.small { font-size: 16px; }
+
+.filter-bar { display: flex; gap: 12px; margin-bottom: 15px; }
+.search-input { flex: 1; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px; }
+.filter-select { padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px; }
+
+.table-wrapper { background: white; border: 1px solid #e5e7eb; border-radius: 8px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th { background: #f9fafb; padding: 12px 14px; font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb; }
+td { padding: 12px 14px; border-bottom: 1px solid #f3f4f6; font-size: 14px; vertical-align: middle; }
+tr.row-blocked { background-color: #fef2f2; }
+
+/* Device Type Badges */
+.type-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  margin-right: 6px;
+  text-transform: uppercase;
+}
+.type-ROUTER { background: #fef3c7; color: #92400e; }
+.type-LAPTOP { background: #e0e7ff; color: #3730a3; }
+.type-MOBILE { background: #fce7f3; color: #9d174d; }
+.type-UNKNOWN { background: #f3f4f6; color: #4b5563; }
+
+.btn-star { background: none; border: none; font-size: 17px; cursor: pointer; color: #9ca3af; padding: 0 5px 0 0; }
+.btn-star.trusted { color: #f59e0b; }
+
+.vendor-sub, .mac-sub, .since-sub, .ping-sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.uptime-text { font-size: 13px; color: #059669; }
+.offline-time { font-size: 12px; color: #dc2626; }
+.total-mb { font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+
+.badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+.badge-online { background: #d1fae5; color: #065f46; }
+.badge-offline { background: #f3f4f6; color: #6b7280; }
+
+.down-text { color: #059669; font-weight: 600; font-size: 12px; }
+.up-text { color: #2563eb; font-weight: 600; font-size: 12px; }
+
+.btn-quota { background: #f3f4f6; border: 1px solid #d1d5db; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.btn-quota:hover { background: #e5e7eb; }
+
+.btn-edit { background: none; border: none; cursor: pointer; color: #6b7280; margin-left: 6px; }
+.btn-block { background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12px; }
+.btn-unblock { background: #10b981; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12px; }
+.empty-msg { text-align: center; padding: 25px; color: #6b7280; }

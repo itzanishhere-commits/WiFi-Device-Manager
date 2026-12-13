@@ -1,0 +1,161 @@
+<div class="container">
+  <!-- Live Gateway & Internet Health Strip -->
+  <div class="health-bar">
+    <div class="health-pill" [class.health-ok]="dashboardData.gatewayOnline" [class.health-down]="!dashboardData.gatewayOnline">
+      <span class="dot"></span>
+      TIC Fiber Router (10.168.99.1):
+      <strong>{{ dashboardData.gatewayOnline ? 'ONLINE (' + dashboardData.gatewayPingMs + ' ms)' : 'OFFLINE' }}</strong>
+    </div>
+    <div class="health-pill" [class.health-ok]="dashboardData.internetOnline" [class.health-down]="!dashboardData.internetOnline">
+      <span class="dot"></span>
+      Internet Uplink (8.8.8.8):
+      <strong>{{ dashboardData.internetOnline ? 'CONNECTED (' + dashboardData.internetPingMs + ' ms)' : 'NO INTERNET' }}</strong>
+    </div>
+    <div class="health-pill speed-pill">
+      Live Network Speed:
+      <strong>↓ {{ dashboardData.liveDownSpeedKbps }} KB/s | ↑ {{ dashboardData.liveUpSpeedKbps }} KB/s</strong>
+    </div>
+  </div>
+
+  <!-- Header & Control Buttons -->
+  <div class="header-bar">
+    <div>
+      <h2>Network & Router Command Center</h2>
+      <p class="subtitle">Real-time device tracking, session timeline, vendor detection & access control</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-night" [class.active]="dashboardData.nightLockEnabled" (click)="toggleNightLock()">
+        {{ dashboardData.nightLockEnabled ? 'Night Lock: ON' : 'Night Lock: OFF' }}
+      </button>
+      <button class="btn-alert" (click)="toggleAlertsPanel()">
+        Alerts ({{ dashboardData.unreadAlerts }})
+      </button>
+      
+      <button class="btn-reset" (click)="resetDataStats()">
+        Reset Data
+      </button>
+      <button class="btn-scan" (click)="scanNow()" [disabled]="isScanning">
+        {{ isScanning ? 'Scanning...' : 'Scan Now' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Banner -->
+  <div *ngIf="errorMessage" class="alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Collapsible Security & Quota Alerts Panel -->
+  <div *ngIf="showAlerts" class="alerts-box">
+    <div class="alerts-header">
+      <strong>Security & Quota Alerts</strong>
+      <button class="btn-mark-read" (click)="markAllRead()">Mark All Read</button>
+    </div>
+    <div *ngIf="alerts.length === 0" class="empty-alert">No alerts recorded yet.</div>
+    <div *ngFor="let alert of alerts" class="alert-item" [class.unread]="!alert.acknowledged">
+      <div>
+        <span class="alert-tag">{{ alert.alertType }}</span>
+        <span>{{ alert.message }}</span>
+      </div>
+      <small class="alert-time">{{ alert.createdAt | date:'shortTime' }}</small>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-label">Total Devices</span>
+      <span class="stat-value">{{ dashboardData.totalDevices }}</span>
+    </div>
+    <div class="stat-card online">
+      <span class="stat-label">Online Now</span>
+      <span class="stat-value">{{ dashboardData.onlineDevices }}</span>
+    </div>
+    <div class="stat-card blocked">
+      <span class="stat-label">Blocked Devices</span>
+      <span class="stat-value">{{ dashboardData.blockedDevices }}</span>
+    </div>
+    <div class="stat-card data">
+      <span class="stat-label">Session Download / Upload</span>
+      <span class="stat-value small">
+        ↓ {{ dashboardData.totalDownloadMb }} MB / ↑ {{ dashboardData.totalUploadMb }} MB
+      </span>
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <div class="filter-bar">
+    <input type="text" [(ngModel)]="searchTerm" placeholder="Search by Name, IP, or MAC..." class="search-input">
+    <select [(ngModel)]="filterStatus" class="filter-select">
+      <option value="ALL">All Devices</option>
+      <option value="ONLINE">Online Only</option>
+      <option value="BLOCKED">Blocked Only</option>
+      <option value="TRUSTED">Trusted VIP Only</option>
+    </select>
+  </div>
+
+  <!-- Devices Table -->
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Status</th>
+          <th>Device & Vendor</th>
+          <th>IP / MAC</th>
+          <th>Session Timeline</th>
+          <th>Live Speed</th>
+          <th>Total Used</th>
+          <th>Access Control</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let device of filteredDevices" [class.row-blocked]="device.blocked">
+          <td>
+            <span class="badge" [class.badge-online]="device.online" [class.badge-offline]="!device.online">
+              {{ device.online ? 'ONLINE' : 'OFFLINE' }}
+            </span>
+            <div *ngIf="device.online" class="ping-sub">{{ device.latencyMs }} ms</div>
+          </td>
+          <td>
+            <button class="btn-star" [class.trusted]="device.trusted" (click)="toggleTrust(device)" title="Toggle Trusted VIP Protection">
+              {{ device.trusted ? '★' : '☆' }}
+            </button>
+            <span class="type-badge" [ngClass]="'type-' + (device.deviceType || 'UNKNOWN')">
+              {{ device.deviceType || 'DEVICE' }}
+            </span>
+            <strong>{{ device.deviceName }}</strong>
+            <div class="vendor-sub">{{ device.vendor || 'Standard NIC' }}</div>
+          </td>
+          <td>
+            <div><code>{{ device.ipAddress }}</code></div>
+            <small class="mac-sub"><code>{{ device.macAddress }}</code></small>
+          </td>
+          <td>
+            <div *ngIf="device.online" class="uptime-text">Up: <strong>{{ device.onlineDuration || '0s' }}</strong></div>
+            <div *ngIf="!device.online" class="offline-time">Left: {{ device.disconnectedAt | date:'shortTime' }}</div>
+            <small class="since-sub" *ngIf="device.firstSeen">Joined: {{ device.firstSeen | date:'shortTime' }}</small>
+          </td>
+          <td>
+            <div class="down-text">↓ {{ device.currentDownSpeedKbps || 0 }} KB/s</div>
+            <div class="up-text">↑ {{ device.currentUpSpeedKbps || 0 }} KB/s</div>
+          </td>
+          <td>
+            <div class="total-mb">↓ {{ device.downloadMb }} MB | ↑ {{ device.uploadMb }} MB</div>
+            
+          </td>
+          <td>
+            <button
+              (click)="toggleBlock(device)"
+              [class.btn-block]="!device.blocked"
+              [class.btn-unblock]="device.blocked">
+              {{ device.blocked ? 'Unblock' : 'Block Internet' }}
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="filteredDevices.length === 0">
+          <td colspan="7" class="empty-msg">No devices match your filter. Click "Scan Now" to discover devices.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
